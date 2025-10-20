@@ -26,12 +26,13 @@ public class TaskController {
     @GetMapping
     public List<Task> getAllTasks(@RequestParam(required = false) Long higher, @RequestParam(required = false) Long less) {
        if (higher != null) {
-           return taskRepository.findByPriorityGreaterThan(higher);
+           return taskService.findTasksHigher(higher);
        }
        if (less != null) {
-           return taskRepository.findByPriorityLessThan(less);
+           return taskService.findTasksLess(less);
        }
-        return taskRepository.findAll();
+
+       return taskService.findTasks();
     }
 
     @GetMapping("/{id}")

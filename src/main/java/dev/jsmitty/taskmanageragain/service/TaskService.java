@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -20,6 +21,17 @@ public class TaskService {
     public Task createTask(Task newTask) {
         return taskRepository.save(newTask);
     }
+
+    public List<Task> findTasks() {
+        return taskRepository.findAll();
+    }
+    public List<Task> findTasksHigher(Long threshold) {
+        return taskRepository.findByPriorityGreaterThan(threshold);
+    }
+    public List<Task> findTasksLess(Long threshold) {
+        return taskRepository.findByPriorityLessThan(threshold);
+    }
+
 
     public Optional<Task> findTaskById(Long id) {
         return taskRepository.findById(id);
