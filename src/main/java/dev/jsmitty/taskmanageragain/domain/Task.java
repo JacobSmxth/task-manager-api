@@ -1,9 +1,6 @@
 package dev.jsmitty.taskmanageragain.domain;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -30,6 +27,21 @@ public class Task {
     private LocalDateTime made_at;
 
     private LocalDateTime completed_at;
+
+    public Task() {}
+
+    public Task(String name, Long priority) {
+        this.name = name;
+        this.priority = priority;
+        this.completed = false;
+    }
+
+
+
+    @PrePersist
+    public void setMade_at() {
+        this.made_at = LocalDateTime.now();
+    }
 
 
     public Long getId() {return id;}
