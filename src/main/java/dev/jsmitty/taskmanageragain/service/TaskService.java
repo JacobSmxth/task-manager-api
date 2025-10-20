@@ -22,33 +22,56 @@ public class TaskService {
         return taskRepository.save(newTask);
     }
 
-    public List<Task> findTasks() {
+    public List<Task> findTasksIncludingDeleted() {
         return taskRepository.findAll();
     }
+    public Optional<Task> findTaskByIdIncludingDeleted(Long id) {
+        return taskRepository.findById(id);
+    }
+
+    public List<Task> findTasks() {
+        return taskRepository.findByDeletedAtIsNull();
+    }
     public List<Task> findTasksHigher(Long threshold) {
-        return taskRepository.findByPriorityGreaterThan(threshold);
+        return taskRepository.findByPriorityGreaterThanAndDeletedAtIsNull(threshold);
     }
     public List<Task> findTasksLess(Long threshold) {
-        return taskRepository.findByPriorityLessThan(threshold);
+        return taskRepository.findByPriorityLessThanAndDeletedAtIsNull(threshold);
     }
 
 
     public Optional<Task> findTaskById(Long id) {
-        return taskRepository.findById(id);
+        return taskRepository.findByIdAndDeletedAtIsNull(id);
     }
 
 
     @Transactional
     public Task toggleCompletion(Task newTask) {
+        if (newTask.getDeleted_at() != null) {
+            throw new RuntimeException("Item is deleted");
+        }
         if(newTask.getCompleted()) {
             newTask.setCompleted(false);
-            newTask.setCompleted_at(null);
+            newTask.setCompletedAt(null);
         } else {
             newTask.setCompleted(true);
-            newTask.setCompleted_at(LocalDateTime.now());
+            newTask.setCompletedAt(LocalDateTime.now());
         }
 
         return taskRepository.save(newTask);
     }
+
+    // Soft Delete
+    @Transactional
+    public void deleteTask(Task deletedTask) {
+        if (deletedTask.getDeleted_at() == null) {
+            deletedTask.setDeletedAt(LocalDateTime.now());
+        } else {
+            deletedTask.setDeletedAt(null);
+        }
+        taskRepository.save(deletedTask);
+    }
+
+
 
 }

@@ -1,6 +1,5 @@
 package dev.jsmitty.taskmanageragain.controller;
 
-import dev.jsmitty.taskmanageragain.repository.TaskRepository;
 import dev.jsmitty.taskmanageragain.domain.Task;
 import dev.jsmitty.taskmanageragain.service.TaskService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,7 +8,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/tasks")
@@ -17,10 +15,6 @@ public class TaskController {
 
     @Autowired
     private TaskService taskService;
-
-
-    @Autowired
-    private TaskRepository taskRepository;
 
 
     @GetMapping
@@ -61,9 +55,9 @@ public class TaskController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteTask(@PathVariable Long id) {
-        return taskRepository.findById(id)
+        return taskService.findTaskByIdIncludingDeleted(id)
                 .map(task -> {
-                    taskRepository.delete(task);
+                    taskService.deleteTask(task);
                     return ResponseEntity.noContent().<Void>build();
                 })
                 .orElse(ResponseEntity.notFound().build());

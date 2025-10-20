@@ -24,9 +24,11 @@ public class Task {
 
     private boolean completed;
 
-    private LocalDateTime made_at;
+    private LocalDateTime madeAt;
 
-    private LocalDateTime completed_at;
+    private LocalDateTime completedAt;
+
+    private LocalDateTime deletedAt;
 
     public Task() {}
 
@@ -40,7 +42,7 @@ public class Task {
 
     @PrePersist
     public void setMade_at() {
-        this.made_at = LocalDateTime.now();
+        this.madeAt = LocalDateTime.now();
     }
 
 
@@ -56,9 +58,12 @@ public class Task {
     public boolean getCompleted() {return completed;}
     public void setCompleted(boolean completed) {this.completed = completed;}
 
-    public LocalDateTime getMade_at() {return made_at;}
-    public void setMade_at(LocalDateTime made_at) {this.made_at = made_at;}
+    public LocalDateTime getMadeAt() {return madeAt;}
+    public void setMadeAt(LocalDateTime madeAt) {this.madeAt = madeAt;}
 
-    public LocalDateTime getCompleted_at() {return completed_at;}
-    public void setCompleted_at(LocalDateTime completed_at) {this.completed_at = completed_at;}
+    public LocalDateTime getCompleted_at() {return completedAt;}
+    public void setCompletedAt(LocalDateTime completedAt) {this.completedAt = completedAt;}
+
+    public LocalDateTime getDeleted_at() {return deletedAt;}
+    public void setDeletedAt(LocalDateTime deletedAt) {this.deletedAt = deletedAt;}
 }
