@@ -1,10 +1,46 @@
 package dev.jsmitty.taskmanageragain.controller;
 
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import dev.jsmitty.taskmanageragain.repository.TaskRepository;
+import dev.jsmitty.taskmanageragain.domain.Task;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/tasks")
 public class TaskController {
+    @Autowired
+    private TaskRepository taskRepository;
+
+
+    @GetMapping
+    public List<Task> getAllTasks(@RequestParam(required = false) Long higher, @RequestParam(required = false) Long less) {
+       if (higher != null) {
+           return taskRepository.findByPriorityGreaterThan(higher);
+       }
+       if (less != null) {
+           return taskRepository.findByPriorityLessThan(less);
+       }
+        return taskRepository.findAll();
+    }
+
+    @PostMapping
+    public ResponseEntity<Task> createTask(@RequestBody Task task) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(taskRepository.save(task));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteTask(@PathVariable Long id) {
+        if(!taskRepository.existsById(id)) {
+            return ResponseEntity.notFound().build();
+        }
+        taskRepository.deleteById(id);
+        return ResponseEntity.noContent().build();
+    }
 
 }
