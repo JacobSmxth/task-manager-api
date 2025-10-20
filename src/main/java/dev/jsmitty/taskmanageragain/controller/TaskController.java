@@ -2,6 +2,7 @@ package dev.jsmitty.taskmanageragain.controller;
 
 import dev.jsmitty.taskmanageragain.repository.TaskRepository;
 import dev.jsmitty.taskmanageragain.domain.Task;
+import dev.jsmitty.taskmanageragain.service.TaskService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,6 +14,11 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/api/tasks")
 public class TaskController {
+
+    @Autowired
+    private TaskService taskService;
+
+
     @Autowired
     private TaskRepository taskRepository;
 
@@ -39,6 +45,16 @@ public class TaskController {
     public ResponseEntity<Task> createTask(@RequestBody Task task) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(taskRepository.save(task));
+    }
+
+    @PutMapping("/toggle/{id}")
+    public ResponseEntity<Task> toggleTaskCompletion(@PathVariable Long id) {
+        return taskRepository.findById(id)
+                .map(t -> {
+                    taskService.toggleCompletion(t);
+                    return ResponseEntity.ok(t);
+                })
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @DeleteMapping("/{id}")
