@@ -36,20 +36,21 @@ public class TaskController {
 
     @GetMapping("/{id}")
     public ResponseEntity<Task> getTaskById(@PathVariable Long id) {
-        return taskRepository.findById(id)
+        return taskService.findTaskById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+
     }
 
     @PostMapping
-    public ResponseEntity<Task> createTask(@RequestBody Task task) {
+    public ResponseEntity<Task> addTask(@RequestBody Task task) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(taskRepository.save(task));
+                .body(taskService.createTask(task));
     }
 
     @PutMapping("/toggle/{id}")
     public ResponseEntity<Task> toggleTaskCompletion(@PathVariable Long id) {
-        return taskRepository.findById(id)
+        return taskService.findTaskById(id)
                 .map(t -> {
                     taskService.toggleCompletion(t);
                     return ResponseEntity.ok(t);

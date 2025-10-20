@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 @Service
 public class TaskService {
@@ -14,16 +15,28 @@ public class TaskService {
     @Autowired
     private TaskRepository taskRepository;
 
+
+    @Transactional
+    public Task createTask(Task newTask) {
+        return taskRepository.save(newTask);
+    }
+
+    public Optional<Task> findTaskById(Long id) {
+        return taskRepository.findById(id);
+    }
+
+
     @Transactional
     public Task toggleCompletion(Task newTask) {
         if(newTask.getCompleted()) {
             newTask.setCompleted(false);
             newTask.setCompleted_at(null);
-        } else if(!newTask.getCompleted()) {
+        } else {
             newTask.setCompleted(true);
             newTask.setCompleted_at(LocalDateTime.now());
         }
 
         return taskRepository.save(newTask);
     }
+
 }
