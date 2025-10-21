@@ -18,15 +18,24 @@ public class TaskController {
 
 
     @GetMapping
-    public List<Task> getAllTasks(@RequestParam(required = false) Long higher, @RequestParam(required = false) Long less) {
-       if (higher != null) {
-           return taskService.findTasksHigher(higher);
-       }
-       if (less != null) {
-           return taskService.findTasksLess(less);
-       }
-
-       return taskService.findTasks();
+    public List<Task> getAllTasks(@RequestParam(required = false) Long higher, @RequestParam(required = false) Long less, @RequestParam(required = false) String category) {
+        if (higher != null && less != null && category != null && !category.isEmpty()) {
+            return taskService.findTasksPriorityBetweenAndCategory(category, higher, less);
+        } else if (higher != null && less != null) {
+            return taskService.findTasksPriorityBetween(higher, less);
+        } else if (higher != null && category != null && !category.isEmpty()) {
+            return taskService.findTasksPriorityGreaterAndCategory(category, higher);
+        } else if (less != null && category != null && !category.isEmpty()) {
+            return  taskService.findTasksPriorityLessAndCategory(category, less);
+        } else if (category != null && !category.isEmpty()) {
+            System.out.println("Calling;\n");
+            return taskService.findTasksByCategory(category);
+        } else if (higher != null) {
+            return taskService.findTasksHigher(higher);
+        } else if (less != null) {
+            return taskService.findTasksLess(less);
+        }
+        return taskService.findTasksIncludingDeleted();
     }
 
     @GetMapping("/{id}")

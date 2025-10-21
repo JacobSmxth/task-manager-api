@@ -32,6 +32,11 @@ public class TaskService {
     public List<Task> findTasks() {
         return taskRepository.findByDeletedAtIsNull();
     }
+
+    public List<Task> findTasksByCategory(String category) {
+        return taskRepository.findByCategoryAndDeletedAtIsNull(category);
+    }
+
     public List<Task> findTasksHigher(Long threshold) {
         return taskRepository.findByPriorityGreaterThanAndDeletedAtIsNull(threshold);
     }
@@ -39,14 +44,29 @@ public class TaskService {
         return taskRepository.findByPriorityLessThanAndDeletedAtIsNull(threshold);
     }
 
+    public List<Task> findTasksPriorityBetween(Long min, Long max) {
+        return taskRepository.findByPriorityBetweenAndDeletedAtIsNull(min, max);
+    }
+
+    public List<Task> findTasksPriorityBetweenAndCategory(String category, Long min, Long max) {
+        return taskRepository.findByCategoryAndPriorityBetweenAndDeletedAtIsNull(category, min, max);
+    }
+
+    public List<Task> findTasksPriorityGreaterAndCategory(String category, Long threshold) {
+        return taskRepository.findByCategoryAndPriorityGreaterThanAndDeletedAtIsNull(category, threshold);
+    }
+    public List<Task> findTasksPriorityLessAndCategory(String category, Long threshold) {
+        return taskRepository.findByCategoryAndPriorityLessThanAndDeletedAtIsNull(category, threshold);
+    }
 
     public Optional<Task> findTaskById(Long id) {
         return taskRepository.findByIdAndDeletedAtIsNull(id);
     }
 
 
+
     @Transactional
-    public Task toggleCompletion(Task newTask) {
+    public void toggleCompletion(Task newTask) {
         if (newTask.getDeleted_at() != null) {
             throw new RuntimeException("Item is deleted");
         }
@@ -58,7 +78,7 @@ public class TaskService {
             newTask.setCompletedAt(LocalDateTime.now());
         }
 
-        return taskRepository.save(newTask);
+        taskRepository.save(newTask);
     }
 
     // Soft Delete

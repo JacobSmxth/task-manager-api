@@ -17,6 +17,9 @@ public class Task {
     @NotBlank(message = "Please make sure name is not blank!")
     private String name;
 
+    private String category;
+
+
     @NotNull
     @Min(value = 1, message = "Please make sure priority is between 1-10")
     @Max(value = 10, message = "please make sure priority is between 1-10")
@@ -32,8 +35,9 @@ public class Task {
 
     public Task() {}
 
-    public Task(String name, Long priority) {
+    public Task(String name, String category, Long priority) {
         this.name = name;
+        this.category = category;
         this.priority = priority;
         this.completed = false;
     }
@@ -51,6 +55,9 @@ public class Task {
 
     public String getName() {return name;}
     public void setName(String name) {this.name = name;}
+
+    public String getCategory() {return category;}
+    public void setCategory(String category) {this.category = category;}
 
     public Long getPriority() {return priority;}
     public void setPriority(Long priority) {this.priority = priority;}
