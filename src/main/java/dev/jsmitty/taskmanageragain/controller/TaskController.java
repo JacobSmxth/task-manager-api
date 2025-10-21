@@ -28,14 +28,13 @@ public class TaskController {
         } else if (less != null && category != null && !category.isEmpty()) {
             return  taskService.findTasksPriorityLessAndCategory(category, less);
         } else if (category != null && !category.isEmpty()) {
-            System.out.println("Calling;\n");
             return taskService.findTasksByCategory(category);
         } else if (higher != null) {
             return taskService.findTasksHigher(higher);
         } else if (less != null) {
             return taskService.findTasksLess(less);
         }
-        return taskService.findTasksIncludingDeleted();
+        return taskService.findTasks();
     }
 
     @GetMapping("/{id}")

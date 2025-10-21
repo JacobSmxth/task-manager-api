@@ -1,0 +1,143 @@
+# Task Manager API
+
+A REST API for task management with soft delete functionality and advanced filtering capabilities.
+
+## Features
+
+- CRUD operations for tasks with priority levels (1-10) and categories
+- Soft delete: tasks are marked as deleted rather than removed from the database
+- Undo delete functionality by re-calling delete on a soft-deleted task
+- Multi-dimensional filtering: combine category and priority range filters
+- Automatic timestamp tracking for creation, completion, and deletion
+- Toggle task completion status with timestamp recording
+
+## Tech Stack
+
+- Java 21
+- Spring Boot 3.5.6
+- Spring Data JPA
+- H2 Database (file-based persistence)
+- Gradle
+
+## Getting Started
+
+### Prerequisites
+
+- Java 21 or higher
+- Gradle (or use included wrapper)
+
+### Running the Application
+
+```bash
+./gradlew bootRun
+```
+
+The API will start on `http://localhost:8081`
+
+### H2 Console
+
+Access the H2 database console at `http://localhost:8081/h2-console`
+
+- JDBC URL: `jdbc:h2:file:./data/demo`
+- Username: `sa`
+- Password: (leave blank)
+
+## API Endpoints
+
+### Get Tasks
+```
+GET /api/tasks
+```
+
+Query parameters (all optional):
+- `category` - filter by category
+- `higher` - minimum priority (inclusive)
+- `less` - maximum priority (inclusive)
+
+Examples:
+- `/api/tasks` - all active tasks
+- `/api/tasks?category=work` - all work tasks
+- `/api/tasks?higher=5&less=8` - tasks with priority 5-8
+- `/api/tasks?category=personal&higher=7` - personal tasks with priority >= 7
+
+### Get Task by ID
+```
+GET /api/tasks/{id}
+```
+
+Returns 404 if task doesn't exist or is deleted.
+
+### Create Task
+```
+POST /api/tasks
+Content-Type: application/json
+
+{
+  "name": "Task name",
+  "category": "work",
+  "priority": 5
+}
+```
+
+### Toggle Task Completion
+```
+PUT /api/tasks/toggle/{id}
+```
+
+Toggles completion status and sets/clears completedAt timestamp. Returns 400 if task is deleted.
+
+### Delete Task (Soft Delete)
+```
+DELETE /api/tasks/{id}
+```
+
+Marks task as deleted. Calling delete again on a deleted task will restore it (undo).
+
+## Database Schema
+
+**Task**
+- `id` - Auto-generated primary key
+- `name` - Task name (required, not blank)
+- `category` - Category label (optional)
+- `priority` - Priority level 1-10 (required)
+- `completed` - Boolean completion status
+- `madeAt` - Creation timestamp (auto-set)
+- `completedAt` - Completion timestamp (set on toggle)
+- `deletedAt` - Deletion timestamp (null = active)
+
+## Architecture
+
+Standard three-layer Spring Boot architecture:
+
+- **Controller** - HTTP request handling and response mapping
+- **Service** - Business logic and transaction management
+- **Repository** - Data access with Spring Data JPA
+
+All query methods filter out soft-deleted tasks (`deletedAt IS NULL`) except for admin recovery endpoints.
+
+## Key Implementation Details
+
+### Soft Delete Pattern
+
+Tasks are never removed from the database. The `deletedAt` timestamp marks a task as deleted:
+- `null` = active task (shown in normal queries)
+- `timestamp` = deleted task (filtered from normal queries)
+
+Admin methods (`findTasksIncludingDeleted`, `findTaskByIdIncludingDeleted`) bypass the filter for recovery scenarios.
+
+### Transaction Management
+
+Write operations use `@Transactional` to ensure atomicity:
+- Creating tasks
+- Toggling completion
+- Soft delete/restore
+
+Read operations don't require transactions as they don't modify data.
+
+## What I Learned
+
+- Implementing soft delete patterns with recovery functionality
+- Complex Spring Data JPA query method naming conventions
+- Proper service layer transaction boundaries
+- Multi-parameter conditional query routing in controllers
+- RESTful API design with idempotent operations

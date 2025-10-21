@@ -77,8 +77,6 @@ public class TaskService {
             newTask.setCompleted(true);
             newTask.setCompletedAt(LocalDateTime.now());
         }
-
-        taskRepository.save(newTask);
     }
 
     // Soft Delete

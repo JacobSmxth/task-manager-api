@@ -6,7 +6,7 @@ plugins {
 
 group = 'dev.jsmitty'
 version = '0.0.1-SNAPSHOT'
-description = 'Demo project for Spring Boot'
+description = 'Task Management API with soft delete and advanced filtering'
 
 java {
 	toolchain {

@@ -68,9 +68,9 @@ public class Task {
     public LocalDateTime getMadeAt() {return madeAt;}
     public void setMadeAt(LocalDateTime madeAt) {this.madeAt = madeAt;}
 
-    public LocalDateTime getCompleted_at() {return completedAt;}
+    public LocalDateTime getCompletedAt() {return completedAt;}
     public void setCompletedAt(LocalDateTime completedAt) {this.completedAt = completedAt;}
 
-    public LocalDateTime getDeleted_at() {return deletedAt;}
+    public LocalDateTime getDeletedAt() {return deletedAt;}
     public void setDeletedAt(LocalDateTime deletedAt) {this.deletedAt = deletedAt;}
 }
