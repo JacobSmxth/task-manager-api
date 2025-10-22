@@ -5,6 +5,7 @@ import dev.jsmitty.taskmanageragain.dto.DeleteResponseDTO;
 import dev.jsmitty.taskmanageragain.dto.TaskUpdateDTO;
 import dev.jsmitty.taskmanageragain.exception.TaskNotFound;
 import dev.jsmitty.taskmanageragain.service.TaskService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -47,7 +48,7 @@ public class TaskController {
     }
 
     @PostMapping
-    public ResponseEntity<Task> addTask(@RequestBody Task task) {
+    public ResponseEntity<Task> addTask(@Valid @RequestBody Task task) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(taskService.createTask(task));
     }
@@ -58,7 +59,7 @@ public class TaskController {
     }
 
     @PatchMapping("/{id}")
-    public Task updateTask(@PathVariable Long id, @RequestBody TaskUpdateDTO dto) {
+    public Task updateTask(@PathVariable Long id, @Valid @RequestBody TaskUpdateDTO dto) {
         return taskService.updateTask(id, dto);
     }
 
