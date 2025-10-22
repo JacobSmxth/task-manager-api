@@ -2,12 +2,15 @@ package dev.jsmitty.taskmanageragain.service;
 
 import dev.jsmitty.taskmanageragain.domain.Task;
 import dev.jsmitty.taskmanageragain.dto.TaskUpdateDTO;
+import dev.jsmitty.taskmanageragain.exception.TaskNotFound;
+import dev.jsmitty.taskmanageragain.exception.TaskWasDeleted;
 import dev.jsmitty.taskmanageragain.repository.TaskRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
@@ -63,16 +66,20 @@ public class TaskService {
         return taskRepository.findByCategoryAndPriorityLessThanAndDeletedAtIsNull(category, threshold);
     }
 
-    public Optional<Task> findTaskById(Long id) {
-        return taskRepository.findByIdAndDeletedAtIsNull(id);
+    public Task findTaskById(Long id) {
+        return taskRepository.findByIdAndDeletedAtIsNull(id)
+                .orElseThrow(() -> new TaskNotFound("Task was not found with ID: " + id));
     }
 
 
     @Transactional
-    public void toggleCompletion(Task newTask) {
+    public Task toggleCompletion(Long id) {
+        Task newTask = taskRepository.findById(id)
+                .orElseThrow(() -> new TaskNotFound("Task was not found with ID: " + id));
         if (newTask.getDeletedAt() != null) {
-            throw new RuntimeException("Item is deleted");
+            throw new TaskWasDeleted("Can't toggle completion on a deleted task");
         }
+
         if (newTask.getCompleted()) {
             newTask.setCompleted(false);
             newTask.setCompletedAt(null);
@@ -80,22 +87,40 @@ public class TaskService {
             newTask.setCompleted(true);
             newTask.setCompletedAt(LocalDateTime.now());
         }
+        return newTask;
     }
 
     // Soft Delete
     @Transactional
-    public void deleteTask(Task deletedTask) {
+    public HashMap<String, Object> deleteTask(Long id) {
+        HashMap<String, Object> response = new HashMap<>();
+        Task deletedTask = taskRepository.findById(id)
+                .orElseThrow(() -> new TaskNotFound("Task was not found with ID: " + id));
         if (deletedTask.getDeletedAt() == null) {
-            deletedTask.setDeletedAt(LocalDateTime.now());
+            LocalDateTime synced = LocalDateTime.now();
+            response.put("task", deletedTask);
+            response.put("timestamp", synced);
+            response.put("status", "deleted");
+            deletedTask.setDeletedAt(synced);
         } else {
+            response.put("task", deletedTask);
+            response.put("timestamp", LocalDateTime.now());
+            response.put("status", "restored");
             deletedTask.setDeletedAt(null);
         }
         taskRepository.save(deletedTask);
+
+        return response;
     }
 
 
     @Transactional
-    public void updateTask(Task task, TaskUpdateDTO dto) {
+    public Task updateTask(Long id, TaskUpdateDTO dto) {
+        Task task = taskRepository.findById(id)
+                .orElseThrow(() -> new TaskNotFound("Task was not found with ID: " + id));
+        if (task.getDeletedAt() != null) {
+            throw new TaskWasDeleted("Can't update a task that was deleted");
+        }
         if (dto.getCategory() != null) {
             task.setCategory(dto.getCategory());
         }
@@ -106,6 +131,7 @@ public class TaskService {
             task.setPriority(dto.getPriority());
         }
         taskRepository.save(task);
+        return task;
     }
 
 

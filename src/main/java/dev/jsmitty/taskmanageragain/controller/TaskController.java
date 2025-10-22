@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
 
 @RestController
@@ -41,8 +42,7 @@ public class TaskController {
 
     @GetMapping("/{id}")
     public Task getTaskById(@PathVariable Long id) {
-        return taskService.findTaskById(id)
-                .orElseThrow(() -> new TaskNotFound("Task was not found with ID: " + id));
+        return taskService.findTaskById(id);
     }
 
     @PostMapping
@@ -52,34 +52,19 @@ public class TaskController {
     }
 
     @PutMapping("/toggle/{id}")
-    public ResponseEntity<Task> toggleTaskCompletion(@PathVariable Long id) {
-        return taskService.findTaskById(id)
-                .map(t -> {
-                    taskService.toggleCompletion(t);
-                    return ResponseEntity.ok(t);
-                })
-                .orElse(ResponseEntity.notFound().build());
+    public Task toggleTaskCompletion(@PathVariable Long id) {
+        return taskService.toggleCompletion(id);
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<Task> updateTask(@PathVariable Long id, @RequestBody TaskUpdateDTO dto) {
-        return taskService.findTaskById(id)
-                .map(t -> {
-                    taskService.updateTask(t, dto);
-                    return ResponseEntity.ok(t);
-                })
-                .orElse(ResponseEntity.notFound().build());
+    public Task updateTask(@PathVariable Long id, @RequestBody TaskUpdateDTO dto) {
+        return taskService.updateTask(id, dto);
     }
 
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteTask(@PathVariable Long id) {
-        return taskService.findTaskByIdIncludingDeleted(id)
-                .map(task -> {
-                    taskService.deleteTask(task);
-                    return ResponseEntity.noContent().<Void>build();
-                })
-                .orElse(ResponseEntity.notFound().build());
+    public HashMap<String, Object> deleteTask(@PathVariable Long id) {
+        return taskService.deleteTask(id);
     }
 
 }
