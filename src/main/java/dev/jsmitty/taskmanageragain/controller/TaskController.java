@@ -1,6 +1,7 @@
 package dev.jsmitty.taskmanageragain.controller;
 
 import dev.jsmitty.taskmanageragain.domain.Task;
+import dev.jsmitty.taskmanageragain.dto.TaskUpdateDTO;
 import dev.jsmitty.taskmanageragain.service.TaskService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -61,44 +62,16 @@ public class TaskController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @PatchMapping("/{id}/priority")
-    public ResponseEntity<Task> changeTaskPriority(@PathVariable Long id, @RequestParam(required = true) Long value) {
-        if (value == null) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
-        }
+    @PatchMapping("/{id}")
+    public ResponseEntity<Task> changeTaskPriority(@PathVariable Long id, @RequestBody TaskUpdateDTO dto) {
         return taskService.findTaskById(id)
                 .map(t -> {
-                    taskService.changePriority(t, value);
+                    taskService.updateTask(t, dto);
                     return ResponseEntity.ok(t);
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @PatchMapping("/{id}/category")
-    public ResponseEntity<Task> changeTaskCategory(@PathVariable Long id, @RequestParam(required = true) String value) {
-        if (value == null) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
-        }
-        return taskService.findTaskById(id)
-                .map(t -> {
-                    taskService.changeCategory(t, value);
-                    return ResponseEntity.ok(t);
-                })
-                .orElse(ResponseEntity.notFound().build());
-    }
-
-    @PatchMapping("/{id}/name")
-    public ResponseEntity<Task> changeTaskName(@PathVariable Long id, @RequestParam(required = true) String value) {
-        if (value == null) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
-        }
-        return taskService.findTaskById(id)
-                .map(t -> {
-                    taskService.changeName(t, value);
-                    return ResponseEntity.ok(t);
-                })
-                .orElse(ResponseEntity.notFound().build());
-    }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteTask(@PathVariable Long id) {

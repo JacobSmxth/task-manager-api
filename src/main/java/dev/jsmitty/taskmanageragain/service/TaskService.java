@@ -1,6 +1,7 @@
 package dev.jsmitty.taskmanageragain.service;
 
 import dev.jsmitty.taskmanageragain.domain.Task;
+import dev.jsmitty.taskmanageragain.dto.TaskUpdateDTO;
 import dev.jsmitty.taskmanageragain.repository.TaskRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -25,6 +26,7 @@ public class TaskService {
     public List<Task> findTasksIncludingDeleted() {
         return taskRepository.findAll();
     }
+
     public Optional<Task> findTaskByIdIncludingDeleted(Long id) {
         return taskRepository.findById(id);
     }
@@ -40,6 +42,7 @@ public class TaskService {
     public List<Task> findTasksHigher(Long threshold) {
         return taskRepository.findByPriorityGreaterThanAndDeletedAtIsNull(threshold);
     }
+
     public List<Task> findTasksLess(Long threshold) {
         return taskRepository.findByPriorityLessThanAndDeletedAtIsNull(threshold);
     }
@@ -55,6 +58,7 @@ public class TaskService {
     public List<Task> findTasksPriorityGreaterAndCategory(String category, Long threshold) {
         return taskRepository.findByCategoryAndPriorityGreaterThanAndDeletedAtIsNull(category, threshold);
     }
+
     public List<Task> findTasksPriorityLessAndCategory(String category, Long threshold) {
         return taskRepository.findByCategoryAndPriorityLessThanAndDeletedAtIsNull(category, threshold);
     }
@@ -64,13 +68,12 @@ public class TaskService {
     }
 
 
-
     @Transactional
     public void toggleCompletion(Task newTask) {
         if (newTask.getDeletedAt() != null) {
             throw new RuntimeException("Item is deleted");
         }
-        if(newTask.getCompleted()) {
+        if (newTask.getCompleted()) {
             newTask.setCompleted(false);
             newTask.setCompletedAt(null);
         } else {
@@ -92,28 +95,19 @@ public class TaskService {
 
 
     @Transactional
-    public void changePriority(Task task, Long newPriority) {
-        if (task.getPriority() != newPriority) {
-            task.setPriority(newPriority);
-            taskRepository.save(task);
+    public void updateTask(Task task, TaskUpdateDTO dto) {
+        if (dto.getCategory() != null) {
+            task.setCategory(dto.getCategory());
         }
+        if (dto.getName() != null) {
+            task.setName(dto.getName());
+        }
+        if (dto.getPriority() != null) {
+            task.setPriority(dto.getPriority());
+        }
+        taskRepository.save(task);
     }
 
-    @Transactional
-    public void changeCategory(Task task, String newCategory) {
-        if (!task.getCategory().equals(newCategory)) {
-            task.setCategory(newCategory);
-            taskRepository.save(task);
-        }
-    }
-
-    @Transactional
-    public void changeName(Task task, String newName) {
-        if(!task.getName().equals(newName)) {
-            task.setName(newName);
-            taskRepository.save(task);
-        }
-    }
 
 
 
