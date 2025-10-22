@@ -5,6 +5,7 @@ A REST API for task management with soft delete functionality and advanced filte
 ## Features
 
 - CRUD operations for tasks with priority levels (1-10) and categories
+- Partial updates with DTOs: update only the fields you need to change
 - Soft delete: tasks are marked as deleted rather than removed from the database
 - Undo delete functionality by re-calling delete on a soft-deleted task
 - Multi-dimensional filtering: combine category and priority range filters
@@ -79,6 +80,27 @@ Content-Type: application/json
 }
 ```
 
+### Update Task (Partial Update)
+```
+PATCH /api/tasks/{id}
+Content-Type: application/json
+
+{
+  "name": "Updated task name",
+  "category": "personal",
+  "priority": 8
+}
+```
+
+Partially update a task. All fields are optional - only provide the fields you want to change.
+
+Examples:
+- Update only priority: `{"priority": 9}`
+- Update name and category: `{"name": "New name", "category": "urgent"}`
+- Update all fields: `{"name": "Complete task", "category": "work", "priority": 10}`
+
+Returns 404 if task doesn't exist or is deleted.
+
 ### Toggle Task Completion
 ```
 PUT /api/tasks/toggle/{id}
@@ -107,11 +129,13 @@ Marks task as deleted. Calling delete again on a deleted task will restore it (u
 
 ## Architecture
 
-Standard three-layer Spring Boot architecture:
+Standard three-layer Spring Boot architecture with DTOs:
 
 - **Controller** - HTTP request handling and response mapping
+- **DTO (Data Transfer Objects)** - API contract layer for request/response data
 - **Service** - Business logic and transaction management
 - **Repository** - Data access with Spring Data JPA
+- **Entity** - Domain models mapped to database tables
 
 All query methods filter out soft-deleted tasks (`deletedAt IS NULL`) except for admin recovery endpoints.
 
@@ -125,10 +149,20 @@ Tasks are never removed from the database. The `deletedAt` timestamp marks a tas
 
 Admin methods (`findTasksIncludingDeleted`, `findTaskByIdIncludingDeleted`) bypass the filter for recovery scenarios.
 
+### DTO Pattern
+
+The API uses Data Transfer Objects (DTOs) for request/response handling:
+- **TaskUpdateDTO** - Accepts partial updates with optional fields
+- Only non-null fields in the DTO are applied to the entity
+- Validation constraints apply only to provided fields
+- Prevents mass assignment vulnerabilities
+- Decouples API contract from database schema
+
 ### Transaction Management
 
 Write operations use `@Transactional` to ensure atomicity:
 - Creating tasks
+- Updating tasks (partial or full)
 - Toggling completion
 - Soft delete/restore
 
@@ -141,3 +175,4 @@ Read operations don't require transactions as they don't modify data.
 - Proper service layer transaction boundaries
 - Multi-parameter conditional query routing in controllers
 - RESTful API design with idempotent operations
+- DTO pattern for flexible partial updates with validation

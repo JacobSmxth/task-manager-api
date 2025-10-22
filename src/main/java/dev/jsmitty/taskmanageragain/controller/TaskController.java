@@ -2,6 +2,7 @@ package dev.jsmitty.taskmanageragain.controller;
 
 import dev.jsmitty.taskmanageragain.domain.Task;
 import dev.jsmitty.taskmanageragain.dto.TaskUpdateDTO;
+import dev.jsmitty.taskmanageragain.exception.TaskNotFound;
 import dev.jsmitty.taskmanageragain.service.TaskService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -39,11 +40,9 @@ public class TaskController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Task> getTaskById(@PathVariable Long id) {
+    public Task getTaskById(@PathVariable Long id) {
         return taskService.findTaskById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
-
+                .orElseThrow(() -> new TaskNotFound("Task was not found with ID: " + id));
     }
 
     @PostMapping
