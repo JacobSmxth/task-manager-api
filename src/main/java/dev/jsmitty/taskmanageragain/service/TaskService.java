@@ -67,7 +67,7 @@ public class TaskService {
 
     @Transactional
     public void toggleCompletion(Task newTask) {
-        if (newTask.getDeleted_at() != null) {
+        if (newTask.getDeletedAt() != null) {
             throw new RuntimeException("Item is deleted");
         }
         if(newTask.getCompleted()) {
@@ -82,12 +82,37 @@ public class TaskService {
     // Soft Delete
     @Transactional
     public void deleteTask(Task deletedTask) {
-        if (deletedTask.getDeleted_at() == null) {
+        if (deletedTask.getDeletedAt() == null) {
             deletedTask.setDeletedAt(LocalDateTime.now());
         } else {
             deletedTask.setDeletedAt(null);
         }
         taskRepository.save(deletedTask);
+    }
+
+
+    @Transactional
+    public void changePriority(Task task, Long newPriority) {
+        if (task.getPriority() != newPriority) {
+            task.setPriority(newPriority);
+            taskRepository.save(task);
+        }
+    }
+
+    @Transactional
+    public void changeCategory(Task task, String newCategory) {
+        if (!task.getCategory().equals(newCategory)) {
+            task.setCategory(newCategory);
+            taskRepository.save(task);
+        }
+    }
+
+    @Transactional
+    public void changeName(Task task, String newName) {
+        if(!task.getName().equals(newName)) {
+            task.setName(newName);
+            taskRepository.save(task);
+        }
     }
 
 

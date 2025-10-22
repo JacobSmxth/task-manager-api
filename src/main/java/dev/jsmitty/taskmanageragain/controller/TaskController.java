@@ -61,6 +61,45 @@ public class TaskController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @PatchMapping("/{id}/priority")
+    public ResponseEntity<Task> changeTaskPriority(@PathVariable Long id, @RequestParam(required = true) Long value) {
+        if (value == null) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        }
+        return taskService.findTaskById(id)
+                .map(t -> {
+                    taskService.changePriority(t, value);
+                    return ResponseEntity.ok(t);
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PatchMapping("/{id}/category")
+    public ResponseEntity<Task> changeTaskCategory(@PathVariable Long id, @RequestParam(required = true) String value) {
+        if (value == null) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        }
+        return taskService.findTaskById(id)
+                .map(t -> {
+                    taskService.changeCategory(t, value);
+                    return ResponseEntity.ok(t);
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PatchMapping("/{id}/name")
+    public ResponseEntity<Task> changeTaskName(@PathVariable Long id, @RequestParam(required = true) String value) {
+        if (value == null) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        }
+        return taskService.findTaskById(id)
+                .map(t -> {
+                    taskService.changeName(t, value);
+                    return ResponseEntity.ok(t);
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteTask(@PathVariable Long id) {
         return taskService.findTaskByIdIncludingDeleted(id)
