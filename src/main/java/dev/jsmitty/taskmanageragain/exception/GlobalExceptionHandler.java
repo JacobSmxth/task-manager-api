@@ -24,10 +24,10 @@ public class GlobalExceptionHandler {
                         .findFirst()
                         .map(e -> e.getDefaultMessage())
                         .orElse("Validation failed");
-        response.put("status", HttpStatus.NOT_ACCEPTABLE.value());
+        response.put("status", HttpStatus.BAD_REQUEST.value());
         response.put("message", errorMessage);
         response.put("timestamp", LocalDateTime.now());
-        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body(response);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
     }
 
     @ExceptionHandler(value = TaskNotFound.class)

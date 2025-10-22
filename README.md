@@ -129,13 +129,14 @@ Marks task as deleted. Calling delete again on a deleted task will restore it (u
 
 ## Architecture
 
-Standard three-layer Spring Boot architecture with DTOs:
+Standard three-layer Spring Boot architecture with DTOs and centralized exception handling:
 
 - **Controller** - HTTP request handling and response mapping
 - **DTO (Data Transfer Objects)** - API contract layer for request/response data
 - **Service** - Business logic and transaction management
 - **Repository** - Data access with Spring Data JPA
 - **Entity** - Domain models mapped to database tables
+- **Exception** - Custom exceptions with global exception handler
 
 All query methods filter out soft-deleted tasks (`deletedAt IS NULL`) except for admin recovery endpoints.
 
@@ -153,6 +154,7 @@ Admin methods (`findTasksIncludingDeleted`, `findTaskByIdIncludingDeleted`) bypa
 
 The API uses Data Transfer Objects (DTOs) for request/response handling:
 - **TaskUpdateDTO** - Accepts partial updates with optional fields
+- **DeleteResponseDTO** - Structured response for delete/restore operations
 - Only non-null fields in the DTO are applied to the entity
 - Validation constraints apply only to provided fields
 - Prevents mass assignment vulnerabilities
@@ -168,6 +170,45 @@ Write operations use `@Transactional` to ensure atomicity:
 
 Read operations don't require transactions as they don't modify data.
 
+### Exception Handling
+
+Centralized exception handling using `@RestControllerAdvice`:
+
+**Custom Exceptions:**
+- **TaskNotFound** - Thrown when task doesn't exist or is deleted (404 Not Found)
+- **TaskWasDeleted** - Thrown when operations attempted on deleted tasks (400 Bad Request)
+
+**Global Exception Handler:**
+- Catches and formats all exceptions into consistent JSON responses
+- Includes HTTP status code, error message, and timestamp
+- Handles validation errors from Jakarta Bean Validation
+- Returns first validation error message for cleaner responses
+
+**Response Format:**
+```json
+{
+  "status": 404,
+  "message": "Task not found or has been deleted",
+  "timestamp": "2025-10-22T10:30:00"
+}
+```
+
+### Validation
+
+Multi-layer validation strategy:
+
+**Entity-level Validation:**
+- `@NotBlank` on name field
+- `@NotNull` on priority field
+- `@Min(1)` and `@Max(10)` on priority field
+- Custom error messages for better UX
+
+**Controller-level Validation:**
+- `@Valid` annotation triggers validation on request bodies
+- Applied to POST (create) and PATCH (update) endpoints
+- Validation errors caught by GlobalExceptionHandler
+- Returns 406 Not Acceptable with validation message
+
 ## What I Learned
 
 - Implementing soft delete patterns with recovery functionality
@@ -176,3 +217,6 @@ Read operations don't require transactions as they don't modify data.
 - Multi-parameter conditional query routing in controllers
 - RESTful API design with idempotent operations
 - DTO pattern for flexible partial updates with validation
+- Custom exception hierarchy and centralized error handling with @RestControllerAdvice
+- Multi-layer validation strategy with Jakarta Bean Validation
+- Moving business logic from controllers to service layer for better separation of concerns
