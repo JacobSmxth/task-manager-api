@@ -63,7 +63,7 @@ public class TaskController {
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<Task> changeTaskPriority(@PathVariable Long id, @RequestBody TaskUpdateDTO dto) {
+    public ResponseEntity<Task> updateTask(@PathVariable Long id, @RequestBody TaskUpdateDTO dto) {
         return taskService.findTaskById(id)
                 .map(t -> {
                     taskService.updateTask(t, dto);
