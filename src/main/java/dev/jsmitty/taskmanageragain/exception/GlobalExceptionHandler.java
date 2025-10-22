@@ -23,9 +23,9 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(value = TaskWasDeleted.class)
     public ResponseEntity<HashMap<String, Object>> handleWasDeleted(TaskWasDeleted ex) {
         HashMap<String, Object> response = new HashMap<>();
-        response.put("status", HttpStatus.FORBIDDEN.value());
+        response.put("status", HttpStatus.BAD_REQUEST.value());
         response.put("message", ex.getMessage());
         response.put("timestamp", LocalDateTime.now());
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
     }
 }

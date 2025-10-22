@@ -1,6 +1,7 @@
 package dev.jsmitty.taskmanageragain.service;
 
 import dev.jsmitty.taskmanageragain.domain.Task;
+import dev.jsmitty.taskmanageragain.dto.DeleteResponseDTO;
 import dev.jsmitty.taskmanageragain.dto.TaskUpdateDTO;
 import dev.jsmitty.taskmanageragain.exception.TaskNotFound;
 import dev.jsmitty.taskmanageragain.exception.TaskWasDeleted;
@@ -92,20 +93,17 @@ public class TaskService {
 
     // Soft Delete
     @Transactional
-    public HashMap<String, Object> deleteTask(Long id) {
-        HashMap<String, Object> response = new HashMap<>();
+    public DeleteResponseDTO deleteTask(Long id) {
+        DeleteResponseDTO response = new DeleteResponseDTO(LocalDateTime.now());
         Task deletedTask = taskRepository.findById(id)
                 .orElseThrow(() -> new TaskNotFound("Task was not found with ID: " + id));
         if (deletedTask.getDeletedAt() == null) {
-            LocalDateTime synced = LocalDateTime.now();
-            response.put("task", deletedTask);
-            response.put("timestamp", synced);
-            response.put("status", "deleted");
-            deletedTask.setDeletedAt(synced);
+            response.setTask(deletedTask);
+            response.setStatus("deleted");
+            deletedTask.setDeletedAt(response.getTimestamp());
         } else {
-            response.put("task", deletedTask);
-            response.put("timestamp", LocalDateTime.now());
-            response.put("status", "restored");
+            response.setTask(deletedTask);
+            response.setStatus("restored");
             deletedTask.setDeletedAt(null);
         }
         taskRepository.save(deletedTask);

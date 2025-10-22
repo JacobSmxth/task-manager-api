@@ -1,6 +1,7 @@
 package dev.jsmitty.taskmanageragain.controller;
 
 import dev.jsmitty.taskmanageragain.domain.Task;
+import dev.jsmitty.taskmanageragain.dto.DeleteResponseDTO;
 import dev.jsmitty.taskmanageragain.dto.TaskUpdateDTO;
 import dev.jsmitty.taskmanageragain.exception.TaskNotFound;
 import dev.jsmitty.taskmanageragain.service.TaskService;
@@ -63,7 +64,7 @@ public class TaskController {
 
 
     @DeleteMapping("/{id}")
-    public HashMap<String, Object> deleteTask(@PathVariable Long id) {
+    public DeleteResponseDTO deleteTask(@PathVariable Long id) {
         return taskService.deleteTask(id);
     }
 
